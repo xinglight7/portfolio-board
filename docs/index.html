@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="持仓看板 v1.8：把手机里的基金、股票持仓放进一屏的 Android 小工具。自动查公开行情、算收益、画 7/30/90/180 天收益曲线与日周月 K 线，集中看持仓相关公告。不登录、不接账号、不接交易。"
+    />
+    <meta name="theme-color" content="#0d1216" />
+    <title>持仓看板 v1.8 · 一屏看清基金与股票的收益</title>
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="#top">
+        <img src="assets/icon.png" alt="" />
+        <span>持仓看板</span>
+      </a>
+      <nav>
+        <a href="#features">功能</a>
+        <a href="#data">数据来源</a>
+        <a href="#math">口径</a>
+        <a href="#privacy">隐私</a>
+        <a href="#changelog">版本</a>
+      </nav>
+      <a class="repo-button" href="https://github.com/xinglight7/portfolio-board" target="_blank" rel="noreferrer">
+        GitHub <span>↗</span>
+      </a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span></span> V1.8 · ANDROID 7.0+ · 不登录</div>
+          <h1>基金和股票，<br /><span>放进一屏看清楚。</span></h1>
+          <p>
+            持仓看板是一个 Android 小工具：你自己记一次「买了多少、花了多少钱」，
+            之后打开就自动查公开行情、算收益、画收益曲线和 K 线，并把持仓相关的公告集中到消息页。
+            不登录、不读别的 App 的账号、不接交易，持仓只存在这台手机上。
+          </p>
+          <div class="hero-actions">
+            <a class="primary" href="downloads/portfolio-board.apk" download="portfolio-board.apk">
+              立即下载 APK <span>↓</span>
+            </a>
+            <a class="secondary" href="#features">看看能做什么</a>
+          </div>
+          <div class="tech-line">
+            <span>Java</span>
+            <span>WebView</span>
+            <span>单文件离线界面</span>
+            <span>免 Gradle 构建</span>
+            <span>源码公开</span>
+          </div>
+        </div>
+
+        <div class="hero-panel" aria-label="总览页界面示意">
+          <div class="ticker-head">
+            <img src="assets/icon.png" alt="" />
+            <div>
+              <b>持仓看板</b>
+              <small>更新于 20:41 · 2 条持仓</small>
+            </div>
+            <span class="ticker-dot">总览</span>
+          </div>
+          <p class="asset-label">现在一共值（元）</p>
+          <div class="asset-value mono">153,291.50</div>
+          <p class="asset-sub">你花了 140,500.00 元买入</p>
+          <div class="hero-metrics">
+            <div>
+              <small>一共赚了</small>
+              <b class="up">+12,791.50</b>
+              <em>比买的时候多 9.10%</em>
+            </div>
+            <div>
+              <small>今天跌了</small>
+              <b class="down">914.10</b>
+              <em>▼ −0.59%</em>
+            </div>
+          </div>
+          <div class="hero-spark">
+            <svg viewBox="0 0 300 84" role="img" aria-label="30 天收益曲线示意">
+              <defs>
+                <linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f26b5e" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#f26b5e" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <polyline
+                fill="url(#spark-fill)"
+                stroke="none"
+                points="6,70 6,58 28,52 50,60 72,44 94,50 116,36 138,42 160,28 182,34 204,22 226,26 248,16 270,20 292,10 292,82 6,82"
+              />
+              <polyline
+                fill="none"
+                stroke="#f26b5e"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                points="6,58 28,52 50,60 72,44 94,50 116,36 138,42 160,28 182,34 204,22 226,26 248,16 270,20 292,10"
+              />
+              <circle cx="292" cy="10" r="3.2" fill="#f26b5e" />
+            </svg>
+            <div class="spark-axis">
+              <span>11-13 · 1,046</span>
+              <span>30 天</span>
+              <span>12-24 · 13,706</span>
+            </div>
+          </div>
+          <p class="panel-note">右上卡片为界面示意（样例持仓：招商中证白酒 161725 + 贵州茅台 600519），真实数字以你填入的持仓与公开行情为准。</p>
+        </div>
+      </section>
+
+      <section class="download-panel" id="download">
+        <div class="download-copy">
+          <div class="download-kicker"><span></span> V1.8 · ANDROID 7.0+</div>
+          <h2>下载安装，<br /><em>持仓只留在本机。</em></h2>
+          <p>
+            安装包由 GitHub Actions 自动构建，使用固定签名密钥。只声明网络与网络状态两个权限，
+            没有账号、没有统计 SDK；持仓和备份只存在你自己的手机里。
+          </p>
+          <div class="download-actions">
+            <a class="download-primary" href="downloads/portfolio-board.apk" download="portfolio-board.apk">
+              <span>下载 Android APK</span><b>↓</b>
+            </a>
+          </div>
+          <div class="download-meta">
+            <span>v1.8</span><span>versionCode 10</span><span>com.dsh.portfolio</span><span>minSdk 24</span><span>自动构建</span>
+          </div>
+        </div>
+        <ol class="install-guide">
+          <li>
+            <b>01</b>
+            <div><strong>下载 APK</strong><p>点按钮直接从本展示页下载安装包，约 77 KB。</p></div>
+          </li>
+          <li>
+            <b>02</b>
+            <div><strong>允许安装</strong><p>按系统提示允许浏览器或文件管理器安装未知来源应用。</p></div>
+          </li>
+          <li>
+            <b>03</b>
+            <div><strong>记一次持仓</strong><p>「＋ 添加持仓」→ 搜名字或代码（如「161725」「600519」）→ 填持有数量与成本（成本可留空）。</p></div>
+          </li>
+          <li>
+            <b>04</b>
+            <div><strong>打开就看</strong><p>回到总览：现在值多少、一共赚/亏多少、今天涨跌多少，自动刷新行情。</p></div>
+          </li>
+        </ol>
+        <p class="signature-note">使用同一把固定密钥签名，可直接覆盖安装旧版本，本地持仓不会丢。</p>
+      </section>
+
+      <section class="stats">
+        <article><strong>4</strong><span>档收益曲线：7 / 30 / 90 / 180 天</span></article>
+        <article><strong>3</strong><span>种 K 线：日 / 周 / 月（前复权）</span></article>
+        <article><strong>2</strong><span>类持仓：公募基金 + A 股</span></article>
+        <article><strong>0</strong><span>账号 / 登录 / 交易</span></article>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-title">
+          <span>01 / FEATURES</span>
+          <h2>一屏总览，持仓、公告、提醒都在一起。</h2>
+          <p>底部四栏：总览 / 持仓 / 消息 / 我的，加上详情页和添加页。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-wide">
+            <div class="feature-icon">总</div>
+            <h3>总览：现在值多少、赚了多少、今天涨跌</h3>
+            <p>
+              总资产、累计收益（金额 + 百分比）、今日收益；7 / 30 / 90 / 180 天收益曲线；
+              「钱主要放在哪儿」基金 / 股票占比条；今天涨最多 / 跌最多；赚最多 / 亏最多前 3 名；持仓前 3 条。
+            </p>
+            <ul>
+              <li>红涨绿跌，同时带 ▲▼ 和 +/−，不只靠颜色</li>
+              <li>金额千分位 + 2 位小数，收益率 2 位，净值 4 位；没数据显示 — 不显示 0.00</li>
+              <li>曲线口径：按各只历史日期的并集取「最近一个已知价格」算组合市值，再减总成本</li>
+            </ul>
+          </article>
+
+          <article>
+            <div class="feature-icon">持</div>
+            <h3>持仓管理</h3>
+            <p>
+              全部 / 基金 / 股票筛选；按名字或代码搜索；排序（市值、赚最多、亏最多、今天涨最多 / 跌最多、按名称）；每只显示「占 N%」仓位占比（多只时才显示，&lt;0.5% 显示 &lt;1%）。
+            </p>
+          </article>
+
+          <article>
+            <div class="feature-icon green">记</div>
+            <h3>记一笔买卖</h3>
+            <p>
+              买入按加权平均算新成本；卖出减少持有数量并记下落袋盈亏；
+              全部卖完移到「我的 → 已清仓」，不再计入总资产（可移除 / 清空记录）。
+              同一只重复添加同类型同代码时按加权平均合并成本。
+            </p>
+          </article>
+
+          <article>
+            <div class="feature-icon red">改</div>
+            <h3>随时改数量 / 成本</h3>
+            <p>
+              详情页「修改数量 / 成本」，改完立刻按新数字重算盈亏，成本可以留空（只看看市值和今天涨跌）。
+            </p>
+          </article>
+
+          <article>
+            <div class="feature-icon">详</div>
+            <h3>详情页：K 线 + 我的这一笔</h3>
+            <p>
+              是股票或场内基金：日 K / 周 K / 月 K（前复权）；场外基金用净值折线代替。
+              另有「我的一笔」（份额、成本、市值、累计收益、今日收益）、关键数据 / 基金资料、相关公告。
+            </p>
+            <ul>
+              <li>更多数据：持有了多少天、占总资产、一共投入、持有期最高 / 最低、已卖出落袋</li>
+            </ul>
+          </article>
+
+          <article>
+            <div class="feature-icon">消</div>
+            <h3>消息页：持仓公告倒序</h3>
+            <p>
+              「你持有的 XX（代码）发布了《公告标题》」按时间倒序，可按基金 / 股票筛选，点击用系统浏览器打开公告原文。
+            </p>
+          </article>
+
+          <article>
+            <div class="feature-icon">醒</div>
+            <h3>涨跌提醒（应用内）</h3>
+            <p>
+              详情页可设「涨到 / 跌到某价格」「当天涨到 / 跌到某 %」；打开 App 或刷新行情时自动检查，
+              到了在总览顶部横幅提示。是应用内提示，不是系统推送。
+            </p>
+          </article>
+
+          <article class="feature-wide">
+            <div class="feature-icon">我</div>
+            <h3>我的：刷新、主题、备份</h3>
+            <p>
+              刷新行情；深色 / 浅色主题（记住并同步状态栏）；导出 / 导入备份 JSON；
+              清空持仓（二次确认）；已清仓记录；数据来源说明；免责声明。
+            </p>
+            <ul>
+              <li>打开 App 自动刷新一次，切回 App 也会静默刷新；总览 / 持仓 / 消息页顶部下拉刷新</li>
+              <li>刷新失败保留上次的数字，顶部提示「行情暂时没拉到，先显示上次的数字」+「再试一次」</li>
+              <li>接口返回空 / 字段缺失时单只显示 —，不崩不白屏</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="screens">
+        <div class="section-title">
+          <span>02 / SCREENS</span>
+          <h2>长这样。</h2>
+          <p>下面六张是 v1.8 的界面截图（样例持仓：基金 161725 + 股票 600519）。</p>
+        </div>
+        <div class="gallery">
+          <figure class="shot">
+            <img src="assets/hero.webp" alt="总览页（深色）：总资产 153,291.50、累计收益、今日收益、30 天收益曲线、资产分布" loading="lazy" />
+            <figcaption><b>总览</b>总资产、累计 / 今日收益、收益曲线、资产分布、涨跌榜。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/holdings.webp" alt="持仓页：搜索框、排序、两只持仓条目与仓位占比" loading="lazy" />
+            <figcaption><b>持仓</b>搜索、排序、仓位占比，悬浮「＋ 添加」。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/detail.webp" alt="添加页：选类型、搜名字或代码" loading="lazy" />
+            <figcaption><b>添加</b>先选基金 / 股票，再搜名字或代码，点一条填数量与成本。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/news.webp" alt="消息页：持仓相关公告按时间倒序" loading="lazy" />
+            <figcaption><b>消息</b>持仓公告倒序，可按基金 / 股票筛选。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/light.webp" alt="总览页浅色主题" loading="lazy" />
+            <figcaption><b>浅色主题</b>一键切换并记住，状态栏一起同步。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="assets/me.webp" alt="我的页：刷新、主题、导出导入备份、清空持仓、说明" loading="lazy" />
+            <figcaption><b>我的</b>刷新、主题、备份导出 / 导入、清空、说明。</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="data">
+        <div class="section-title">
+          <span>03 / DATA SOURCES</span>
+          <h2>数据从哪来（全部公开接口，不需要账号）。</h2>
+          <p>
+            这些接口没有 CORS 响应头，WebView 里 <code>fetch</code> 发不出去；页面统一调
+            <code>Native.httpRequest(...)</code>，Java 层用 HttpURLConnection 发请求再回传。
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>数据</th>
+                <th>来源</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>股票实时行情</td>
+                <td><code>qt.gtimg.cn</code>（腾讯行情）</td>
+                <td>现价、昨收、今开、最高、最低、涨跌；原生 HttpURLConnection 中转，GBK 解码</td>
+              </tr>
+              <tr>
+                <td>基金净值 / 历史净值</td>
+                <td><code>fundmobapi.eastmoney.com</code></td>
+                <td><code>FundMNBasicInformation</code> + <code>FundMNHisNetList</code></td>
+              </tr>
+              <tr>
+                <td>搜索（基金 + 股票）</td>
+                <td><code>searchapi.eastmoney.com</code> + <code>fundsuggest.eastmoney.com</code></td>
+                <td>选了哪种类型，结果里就优先排哪种</td>
+              </tr>
+              <tr>
+                <td>K 线（日 / 周 / 月，前复权）</td>
+                <td><code>web.ifzq.gtimg.cn</code></td>
+                <td>股票和场内基金（如 161725）都有；场外基金用净值折线代替</td>
+              </tr>
+              <tr>
+                <td>公告 / 消息</td>
+                <td><code>np-anotice-stock.eastmoney.com</code></td>
+                <td>股票用 <code>ann_type=A</code>，基金用 <code>ann_type=FUND</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="honest-note">
+          <b>关于请求里出现的常量：</b>搜索接口带一个东方财富前端的公开通用 token，是网页版本来就公开的固定值，不是个人密钥；
+          本 App 没有任何属于你的 API Key、Cookie 或账号凭证。
+        </p>
+      </section>
+
+      <section class="section" id="howto">
+        <div class="section-title">
+          <span>04 / WORKFLOW</span>
+          <h2>怎么用，四步。</h2>
+        </div>
+        <div class="workflow-layout">
+          <div class="phone">
+            <div class="screen">
+              <img src="assets/holdings.webp" alt="持仓页截图" loading="lazy" />
+            </div>
+          </div>
+          <div class="steps-panel">
+            <article>
+              <b>01</b>
+              <div>
+                <h3>「＋ 添加持仓」→ 选类型</h3>
+                <p>基金 / 股票二选一，搜名字或代码（如「南方」「161725」「600519」），点一条结果。</p>
+              </div>
+            </article>
+            <article>
+              <b>02</b>
+              <div>
+                <h3>填买了多少、花了多少钱</h3>
+                <p>「买了多少份 / 股」+「每份 / 每股成本」。成本可以留空，留空就只看看市值和今天涨跌。</p>
+              </div>
+            </article>
+            <article>
+              <b>03</b>
+              <div>
+                <h3>回总览看收益</h3>
+                <p>现在值多少、一共赚了 / 亏了多少钱（+%）、今天涨了 / 跌了多少钱，自动刷新行情。</p>
+              </div>
+            </article>
+            <article>
+              <b>04</b>
+              <div>
+                <h3>点进去看详情和公告</h3>
+                <p>K 线（日 / 周 / 月）或场外基金净值走势、我的一笔、关键数据、相关公告；「消息」页集中看公告。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="math">
+        <div class="section-title">
+          <span>05 / NUMBERS</span>
+          <h2>数值口径，写清楚不藏。</h2>
+          <p>所有数字都按下面的公式算，显示规则也一致。</p>
+        </div>
+        <div class="formula-grid">
+          <article class="formula-card">
+            <span>FUND · 场外 / 场内基金</span>
+            <h3>基金</h3>
+            <pre><code>市值       = <b>份额 × 最新净值</b>
+累计收益   = 份额 × (最新净值 − 成本价)
+累计收益率 = (最新净值 − 成本价) ÷ 成本价
+今日收益   = 份额 × (最新净值 − 前一日净值)
+今日涨跌幅 = (最新净值 − 前一日净值) ÷ 前一日净值</code></pre>
+          </article>
+          <article class="formula-card">
+            <span>STOCK · A 股</span>
+            <h3>股票</h3>
+            <pre><code>市值       = <b>股数 × 现价</b>
+累计收益   = 股数 × (现价 − 成本价)
+今日收益   = 股数 × (现价 − 昨收)
+今日涨跌幅 = (现价 − 昨收) ÷ 昨收</code></pre>
+          </article>
+          <article class="formula-card">
+            <span>PORTFOLIO · 总览</span>
+            <h3>总览</h3>
+            <pre><code>总资产     = <b>Σ 市值</b>
+总成本     = Σ (份额 / 股数 × 成本价)
+累计收益   = Σ 累计收益
+今日收益   = Σ 今日收益
+累计收益率 = 累计收益 ÷ 总成本</code></pre>
+          </article>
+          <article class="formula-card">
+            <span>TRADES · 记一笔买卖</span>
+            <h3>买入 / 卖出</h3>
+            <pre><code>买入 = <b>新成本价 =（原成本额 + 买入金额）÷ 新数量</b>
+卖出 = 减少持有数量，落袋 = 卖出数量 × (卖出价 − 成本价)
+卖完 = 移到「已清仓」，不再计入总资产</code></pre>
+          </article>
+        </div>
+        <ul class="rule-list">
+          <li><b>金额</b>千分位 + 2 位小数</li>
+          <li><b>收益率</b>2 位小数 + %</li>
+          <li><b>净值</b>4 位小数</li>
+          <li><b>没数据</b>显示 —，不显示 0.00</li>
+          <li><b>涨跌色</b>红涨绿跌，配 ▲▼ 与 +/−</li>
+          <li><b>重复添加</b>同类型同代码按加权平均合并成本</li>
+        </ul>
+      </section>
+
+      <section class="section split" id="privacy">
+        <article class="info-panel">
+          <span>PRIVACY</span>
+          <h2>权限很窄，持仓留在本机。</h2>
+          <p>应用不登录、不读你别的 App 的账号，也不做交易。</p>
+          <ul>
+            <li>只声明 <b>INTERNET</b> 与 <b>ACCESS_NETWORK_STATE</b> 两个权限</li>
+            <li>持仓数据只存在本机 <code>localStorage</code>，可导出 / 导入 JSON 备份</li>
+            <li><code>allowBackup="false"</code>、<code>fullBackupContent="false"</code>，不参与系统自动备份</li>
+            <li>没有账号、没有统计 SDK；卸载或清除数据会丢失本机持仓（记得先导出备份）</li>
+            <li>行情请求直接发往腾讯 / 东方财富的公开接口，不经过任何中转服务器</li>
+          </ul>
+        </article>
+        <article class="info-panel limits">
+          <span>BOUNDARIES</span>
+          <h2>已知限制。</h2>
+          <ul>
+            <li><b>持仓要自己录一次</b>：读不到南方基金 / 同花顺里的账户持仓（安卓不允许，也不该读）</li>
+            <li>基金净值每个交易日晚上更新，周末不更新；股票盘中实时，盘后是收盘价</li>
+            <li>场外基金没有 K 线，详情页用净值折线代替；只有场内基金（如 161725）能看日 / 周 / 月 K</li>
+            <li>公告只拉东方财富公告接口，不含新闻 / 研报</li>
+            <li>涨跌提醒是<b>应用内</b>提示，需要打开 App 或刷新行情时才检查，不是系统推送、不常驻后台</li>
+            <li>只针对 A 股与公募基金；港股 / 美股暂不处理</li>
+            <li>数据来自公开行情接口，可能有延迟或误差，<b>不构成投资建议</b></li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section" id="changelog">
+        <div class="section-title">
+          <span>06 / CHANGELOG</span>
+          <h2>版本与更新说明</h2>
+          <p>版本号与改动对应仓库中的 AndroidManifest.xml 与源码。</p>
+        </div>
+        <div class="split">
+          <article class="info-panel">
+            <span>CURRENT · VERSION CODE 10</span>
+            <h2>v1.8</h2>
+            <ul>
+              <li><b>修 bug</b>：点页面空白处会整页重绘一遍——主题按钮和 <code>&lt;html&gt;</code> 共用 <code>data-theme</code>，<code>closest()</code> 一路匹配到根元素被误判成切主题；现在只匹配 <code>button[data-theme]</code> 并拒绝根元素</li>
+              <li><b>新增</b>：随时改数量 / 成本；记一笔买卖（加权平均成本、卖出落袋、已清仓）</li>
+              <li><b>新增</b>：持仓搜索 + 排序；每只仓位占比；赚最多 / 亏最多排行（前 3）</li>
+              <li><b>新增</b>：详情更多数据（持有天数、占总资产、一共投入、持有期最高 / 最低、已落袋）</li>
+              <li><b>新增</b>：收益曲线 180 天档位（基金拉 400 条净值、股票拉 260 根日 K）</li>
+              <li><b>新增</b>：涨跌提醒（价格 / 当天 %），在总览顶部横幅提示</li>
+              <li><b>兼容</b>：导出 / 导入带 trades / alerts / realized / tradedAt / closed，旧版备份仍能导入</li>
+            </ul>
+          </article>
+          <article class="info-panel limits">
+            <span>PREVIOUS</span>
+            <h2>v1.0 → v1.7</h2>
+            <ul>
+              <li>v1.0–v1.2：总览、持仓、详情（K 线 / 基金资料 / 公告）、消息页、我的、深浅主题、导出导入</li>
+              <li>v1.3–v1.4：按试用报告修阻断级与体验级问题，包括基金搜索过滤指数、收益率统一口径、切 K 线不整页重建、确认态不跨页、曲线不假巨亏、导入保留无成本持仓</li>
+              <li>v1.5：空周 K / 月 K 显示空态不留旧图；<code>&lt;1%</code> 占比不再被四舍五入成 0%</li>
+              <li>v1.6：刷新中不再误报「行情暂时没拉到」；曲线图注写明统计口径</li>
+              <li>v1.7：修「添加持仓页点搜索栏搜不了」——后台静默刷新完成时不再整页重建、不替换正在输入的搜索框（焦点、输入内容都保留）</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section build-section" id="build">
+        <div>
+          <span>OPEN SOURCE</span>
+          <h2>源码与构建流程</h2>
+          <p>
+            仓库包含 Java 壳源码、单文件离线界面、免 Gradle 构建脚本，以及自动构建、
+            校验签名并发布 latest-apk Release 与 Pages 下载的 GitHub Actions。
+          </p>
+          <div class="secret-list">
+            <code>PORTFOLIO_KS_B64</code>
+            <code>PORTFOLIO_KS_PASS</code>
+            <code>PORTFOLIO_KEY_ALIAS</code>
+            <code>PORTFOLIO_KEY_PASS</code>
+          </div>
+        </div>
+        <pre><code><span>git clone</span> https://github.com/xinglight7/portfolio-board.git
+<span>cd</span> portfolio-board
+
+<span># 自备签名密钥（不要提交到仓库）</span>
+export KS_PATH=/path/to/keystore.jks
+export KS_PASS=*** KEY_ALIAS=*** KEY_PASS=***
+<span>bash</span> ./build-apk.sh</code></pre>
+      </section>
+
+      <section class="cta">
+        <span>PORTFOLIO BOARD</span>
+        <h2>把持仓放进一屏，打开就看。</h2>
+        <p>源码、自动构建和版本发布都整理在 GitHub 仓库中。</p>
+        <div>
+          <a class="cta-main" href="downloads/portfolio-board.apk" download="portfolio-board.apk">
+            直接下载 APK ↓
+          </a>
+          <a class="cta-second" href="https://github.com/xinglight7/portfolio-board" target="_blank" rel="noreferrer">
+            查看 GitHub ↗
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>持仓看板 · v1.8 · com.dsh.portfolio</span>
+      <a href="https://xinglight7.github.io">返回 XingLight 个人主页 →</a>
+    </footer>
+  </body>
+</html>
